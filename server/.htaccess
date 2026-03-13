@@ -1,0 +1,49 @@
+# ============================================================
+# /server/.htaccess — StudioLandingPages
+# ============================================================
+
+Options -Indexes
+Options +FollowSymLinks
+
+RewriteEngine On
+
+# ── Deny direct access to config files ───────────────────────────────────────
+<FilesMatch "\.(sql|log|md|txt|json|lock|env|sh|bak)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# ── Allow only PHP files to be executed directly inside /server/api/ ─────────
+# Everything else (config/, generated/ sub-dirs) is handled below.
+
+# ── Protect /server/config/ — never serve PHP source to browsers ─────────────
+<IfModule mod_rewrite.c>
+    RewriteCond %{REQUEST_URI} ^/server/config/
+    RewriteRule ^ - [F,L]
+</IfModule>
+
+# ── Allow direct access to generated HTML pages ───────────────────────────────
+# (Apache serves these as static files — no special rule needed,
+#  but we add charset and caching headers.)
+<FilesMatch "\.html$">
+    <IfModule mod_headers.c>
+        Header set Cache-Control "public, max-age=300"
+        Header set Content-Type  "text/html; charset=UTF-8"
+    </IfModule>
+</FilesMatch>
+
+
+# ── Security headers ──────────────────────────────────────────────────────────
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options         "SAMEORIGIN"
+</IfModule>
+
+# ── PHP settings ──────────────────────────────────────────────────────────────
+<IfModule mod_php.c>
+    php_flag  display_errors Off
+    php_value error_reporting 32767
+    php_value post_max_size       16M
+    php_value upload_max_filesize 16M
+    php_value max_execution_time  30
+</IfModule>

@@ -1,0 +1,24 @@
+# Sensitive files
+db.php
+.env
+*.log
+
+# Dependencies
+node_modules/
+client/node_modules/
+vendor/
+
+# Build outputs
+dist/
+client/dist/
+build/
+
+# IDE / System
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# XAMPP / Temp
+temp/
+tmp/
